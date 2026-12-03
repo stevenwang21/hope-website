@@ -15206,6 +15206,11 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
       '<rect x="17.5" y="11" width="5" height="27" fill="' + c[1] + '"/>' +
       '<path d="M20 11 C10 -1 3 6 12 11Z M20 11 C30 -1 37 6 28 11Z" fill="' + c[1] + '"/></svg>';
   }
+  var navEl = document.getElementById('mobileBottomNav');
+  function floorY() {                                  // 手機底部導覽列的上緣：禮物要落在它上面，才拿得到
+    try { if (navEl && getComputedStyle(navEl).display !== 'none') { var r = navEl.getBoundingClientRect(); if (r.height > 0) return r.top; } } catch (e) {}
+    return H;
+  }
   function dropGift(sx, sy, vx0) {
     var live = document.querySelectorAll('.xm-gdrop').length;
     if (live >= 8) return;
@@ -15226,7 +15231,7 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
       if (gone) return;
       if (!landed) {
         vy += 0.26; vx *= 0.995; gx += vx; gy += vy; rot += vr;
-        var col = Math.max(0, Math.min(hm.length - 1, Math.round(gx / CW))), ground = H - (hm[col] || 0) - sz * 0.75;
+        var col = Math.max(0, Math.min(hm.length - 1, Math.round(gx / CW))), ground = Math.min(H - (hm[col] || 0) - sz * 0.75, floorY() - sz - 8);
         if (gy >= ground) {
           gy = ground; landed = true; land(gx, 7); rot = (Math.random() - 0.5) * 24;
           burst(gx + sz / 2, gy + sz * 0.8, 6);
