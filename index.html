@@ -9010,15 +9010,15 @@ if (window.ONLINE_OPEN) document.documentElement.classList.add('online-open');
 <script>
 /* 聖誕節開關。
    預覽：網址後面加 ?christmas=1 就會看到聖誕版（一般訪客不受影響）。
-   正式上線：把下面 XM_AUTO 改成 true，台灣時間 2026/12/1～12/26 會自動開啟，過了自動關閉。 */
-window.XM_AUTO = false;
+   正式上線：把下面 XM_AUTO 改成 true，台灣時間 2026/12/1～12/31 會自動開啟，過了自動關閉。 */
+window.XM_AUTO = true;
 /* 聖誕抽獎後台網址：Apps Script 部署完成後，把「網頁應用程式網址」貼在引號裡。留空 = 沒有抽獎，只會跳祝福語。 */
 window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wrRHKU2cjg9qxauucLRBue7caCtb-GKmIKGfub0u-6VJPCOWNf/exec';
 (function () {
   var on = false;
   try {
     var t = new Date(Date.now() + 8 * 36e5);
-    if (window.XM_AUTO) on = t.getUTCFullYear() === 2026 && t.getUTCMonth() === 11 && t.getUTCDate() <= 26;
+    if (window.XM_AUTO) on = t.getUTCFullYear() === 2026 && t.getUTCMonth() === 11 && t.getUTCDate() <= 31;
     var q = /[?&]christmas=([01])/.exec(location.search);
     if (q) on = q[1] === '1';
   } catch (e) {}
@@ -15016,7 +15016,9 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
   }
   function openGiftResult() {
     var wish = WISHES[Math.floor(Math.random() * WISHES.length)];
-    var url = window.XM_LOTTERY;
+    var url = window.XM_LOTTERY, tw = new Date(Date.now() + 8 * 36e5), inWeek = tw.getUTCFullYear() === 2026 && tw.getUTCMonth() === 11 && tw.getUTCDate() >= 21 && tw.getUTCDate() <= 27;
+    if (/[?&]lottery=1/.test(location.search)) inWeek = true;      // 測試用：網址加 ?lottery=1 可提前測試
+    if (!inWeek) url = '';                                          // 12/25 那週（12/21~12/27）才開放抽獎，之前只跳祝福語
     if (!url) { say(wish, 4200); return; }                       // 還沒接後台：只跳祝福語
     if (lotteryBusy) return; lotteryBusy = true;
     var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
