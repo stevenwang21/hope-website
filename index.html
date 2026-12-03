@@ -15219,7 +15219,7 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
     g.style.width = sz + 'px'; g.setAttribute('role', 'button'); g.setAttribute('aria-label', '接住禮物');
     document.body.appendChild(g);
     var gx = sx, gy = sy, vx = vx0 * 0.7 + (Math.random() - 0.3), vy = -2.6 - Math.random() * 1.2, rot = 0, vr = (Math.random() - 0.5) * 9;
-    var landed = false, gone = false, age = 0;
+    var landed = false, gone = false, age = 0, fvy = 0, ys = 0, gd = 0;
     function remove() { if (gone) return; gone = true; g.remove(); }
     g.addEventListener('click', function (e) {
       e.stopPropagation(); if (gone) return;
@@ -15234,15 +15234,25 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
         var col = Math.max(0, Math.min(hm.length - 1, Math.round(gx / CW))), ground = Math.min(H - (hm[col] || 0) - sz * 0.75, floorY() - sz - 8);
         if (gy >= ground) {
           gy = ground; landed = true; land(gx, 7); rot = (Math.random() - 0.5) * 24;
+          ys = window.pageYOffset || 0; gd = gy + ys; g.style.position = 'absolute';   // 落地後改成貼在頁面上，往下滑時會跟著頁面一起走
           burst(gx + sz / 2, gy + sz * 0.8, 6);
         }
         if (gx > window.innerWidth + 60 || gx < -80) { remove(); return; }
       } else {
         age++;
+        /* 落地後，如果底下的雪被剷掉（鏟雪機或點掉），禮物會跟著掉下去；雪堆回來就被頂高 */
+        var c2 = Math.max(0, Math.min(hm.length - 1, Math.round(gx / CW))), g2 = Math.min(H - (hm[c2] || 0) - sz * 0.75, floorY() - sz - 8);
+        var off = window.pageYOffset || 0;
+        if (Math.abs(off - ys) < 2) {
+          var yv = gd - off;
+          if (yv < g2 - 0.5) { fvy += 0.3; yv = Math.min(g2, yv + fvy); rot *= 0.96; if (yv >= g2) { burst(gx + sz / 2, yv + sz * 0.8, 5); fvy = 0; } }
+          else { yv = g2; fvy = 0; }
+          gd = yv + off;
+        }
         if (age > 360) g.style.opacity = String(Math.max(0, 1 - (age - 360) / 40));
         if (age > 400) { remove(); return; }
       }
-      g.style.transform = 'translate(' + gx + 'px,' + gy + 'px) rotate(' + rot + 'deg)';
+      g.style.transform = 'translate(' + gx + 'px,' + (landed ? gd : gy) + 'px) rotate(' + rot + 'deg)';
       requestAnimationFrame(fall);
     })();
   }
