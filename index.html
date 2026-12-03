@@ -14798,7 +14798,8 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
   /* --- 每個框框的積雪：用滑鼠掃過、或手指滑過，就能把雪掃掉（過一陣子雪會慢慢再堆回來） --- */
   var capsCv = el('canvas'); capsCv.id = 'xmCaps'; capsCv.setAttribute('aria-hidden', 'true'); document.body.appendChild(capsCv);
   var kx = capsCv.getContext('2d');
-  function sizeCaps() { capsCv.width = window.innerWidth * dpr; capsCv.height = window.innerHeight * dpr; }
+  var phoneCaps = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), cdpr = phoneCaps ? Math.min(dpr, 1.5) : dpr;   // 手機：畫布解析度降一點、捲動時先收起來，避免跟不上
+  function sizeCaps() { capsCv.width = window.innerWidth * cdpr; capsCv.height = window.innerHeight * cdpr; }
   sizeCaps(); window.addEventListener('resize', sizeCaps);
   var CAP_SEL = '.school-card, .bento-card, .teacher-card, .video-card, .online-grade-card, .faq-item, .info-card, .testimonial-card, ' +
     '.calendar-card, .calendar-board, .honor-board, .exam-banner, .champion-banner, .news-pill, .exam-stat, .dm-swipe-card, ' +
@@ -14818,7 +14819,7 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
     return r;
   }
   function capDraw() {
-    kx.setTransform(dpr, 0, 0, dpr, 0, 0); kx.clearRect(0, 0, capsCv.width / dpr, capsCv.height / dpr);
+    kx.setTransform(cdpr, 0, 0, cdpr, 0, 0); kx.clearRect(0, 0, capsCv.width / cdpr, capsCv.height / cdpr);
     var vw = window.innerWidth, vh = window.innerHeight;
     for (var k = 0; k < capEls.length; k++) {
       var e = capEls[k];
@@ -14828,11 +14829,12 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
       if (e.__xp && e.__xp !== document.body.getAttribute('data-current')) continue;
       var b = e.getBoundingClientRect();
       if (b.width < 60 || b.height < 24 || b.bottom < 0 || b.top > vh || b.right < 0 || b.left > vw) continue;
-      var cs = window.getComputedStyle(e);
-      if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.2) continue;
+      var nowT = performance.now();
+      if (!e.__xc || nowT - e.__xc.t > 700) { var cs = window.getComputedStyle(e); e.__xc = { t: nowT, hide: (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.2), rad: parseFloat(cs.borderTopLeftRadius) || 0 }; }
+      if (e.__xc.hide) continue;
       var r = recFor(e, b.width); r.rect = b;
       var big = b.width > 500 ? 11 : 8;
-      var rad = parseFloat(cs.borderTopLeftRadius) || 0, inset = Math.min(rad, b.height / 2) * 0.8;
+      var rad = e.__xc.rad, inset = Math.min(rad, b.height / 2) * 0.8;
       var pts = [];
       for (var i = 0; i < r.h.length; i++) {
         var x = b.left + i * CC, edge = Math.max(0, Math.min(1, (Math.min(x - b.left, b.right - x) - inset) / 22));
@@ -14865,11 +14867,19 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
     }
     kx.globalAlpha = 1;
   }
-  var capRun = true, capLast = 0, capDt = 0.033;
+  var capRun = true, capLast = 0, capDt = 0.033, scrolling = false, scT = 0;
+  if (phoneCaps) {                                    // 手機捲動時，框框上的積雪先淡出，停下來再回來（不然會慢半拍）
+    capsCv.style.transition = 'opacity .12s';
+    window.addEventListener('scroll', function () {
+      if (!scrolling) { scrolling = true; capsCv.style.opacity = '0'; }
+      clearTimeout(scT); scT = setTimeout(function () { scrolling = false; capDraw(); capsCv.style.opacity = '1'; }, 170);
+    }, { passive: true });
+  }
   document.addEventListener('visibilitychange', function () { capRun = !document.hidden; if (capRun) requestAnimationFrame(capTick); });
   function capTick(ts) {
     if (!capRun) return;
-    if (ts - capLast >= 30) { capDt = Math.min(0.25, (ts - capLast) / 1000); capLast = ts; capDraw(); }
+    if (scrolling) { requestAnimationFrame(capTick); return; }
+    if (ts - capLast >= (phoneCaps ? 50 : 30)) { capDt = Math.min(0.25, (ts - capLast) / 1000); capLast = ts; capDraw(); }
     requestAnimationFrame(capTick);
   }
   if (!reduce) requestAnimationFrame(capTick); else capDraw();
