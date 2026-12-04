@@ -4568,21 +4568,23 @@
     gap: 8px;
     align-self: center;
     padding: 8px 14px;
-    background: linear-gradient(135deg, rgba(255,215,112,0.18), rgba(255,158,196,0.1));
-    border: 1px solid rgba(255,215,112,0.35);
+    background: linear-gradient(135deg, #f29a1f, #e4572e);
+    border: 1px solid rgba(160,60,10,0.55);
+    box-shadow: 0 4px 12px -4px rgba(200,80,20,0.55);
     border-radius: 999px;
     font-family: 'Inter', 'Noto Sans TC', sans-serif;
     font-size: 0.78rem;
     font-weight: 700;
-    color: var(--gold);
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(120,40,0,0.35);
     letter-spacing: 0.5px;
     position: relative;
     z-index: 1;
     transition: background 0.3s var(--ease), transform 0.3s var(--ease), border-color 0.3s var(--ease);
   }
   .teacher-card.is-clickable:hover .teacher-cta {
-    background: linear-gradient(135deg, rgba(255,215,112,0.3), rgba(255,158,196,0.18));
-    border-color: rgba(255,215,112,0.55);
+    background: linear-gradient(135deg, #ffad33, #ee6234);
+    border-color: rgba(160,60,10,0.75);
     transform: translateX(3px);
   }
 
@@ -15281,8 +15283,8 @@ window.XM_LOTTERY = 'https://script.google.com/macros/s/AKfycbzUs3qHDevTH9gsF3wr
       requestAnimationFrame(step);
     })();
   }
-  setTimeout(fly, 7000);
-  setInterval(fly, 38000);
+  setTimeout(fly, 5000);
+  setInterval(fly, 20000);
 
   setTimeout(function () { say('聖誕快樂！' + cd + '，看到聖誕老人飛過，記得接他丟下來的禮物。', 4800); }, 1600);
 })();
