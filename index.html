@@ -9397,7 +9397,7 @@ window.XM_INTRO = true;
     <div class="hero-slide is-contain" data-bg="榜單/115上學期第一次段考英雄榜-v2.webp"></div>
     <div class="hero-slide is-contain" data-bg="115會考英雄榜.webp"></div>
     <div class="hero-slide" data-bg="國八同樂會.webp"></div>
-    <div class="hero-slide" data-bg="補習班環境/馬槽1.webp"></div>
+    <div class="hero-slide is-contain" data-bg="許願池海報.webp"></div>
   </div>
   <div class="hero-dots" id="heroDots">
     <!-- 圓點會依 hero-slide 數量自動產生 -->
@@ -12893,7 +12893,8 @@ window.XM_INTRO = true;
 
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(26, W / H, 0.1, 100);
-      if (window.HW_ON || window.XM_ON) { camera.position.set(0, 1.42, 5.45); camera.lookAt(0, 0.98, 0); }   // 萬聖節：戴帽子，鏡頭稍微往上
+      if (window.XM_ON) { camera.position.set(0, 1.62, 6.05); camera.lookAt(0, 1.2, 0); }   // 聖誕節：聖誕帽很高（尖端＋毛球到 y≈2.4），鏡頭拉遠並往上，整頂帽子才不會被畫布切掉
+      else if (window.HW_ON) { camera.position.set(0, 1.42, 5.45); camera.lookAt(0, 0.98, 0); }   // 萬聖節：戴帽子，鏡頭稍微往上
       else { camera.position.set(0, 1.30, 5.15); camera.lookAt(0, 0.82, 0); }
 
       var root = new THREE.Group(); scene.add(root);
