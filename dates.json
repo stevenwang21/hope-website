@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-16T21:35:04.242Z",
-  "updatedAtTaipei": "2026/12/17 05:35:04",
+  "updatedAt": "2026-12-17T15:30:23.112Z",
+  "updatedAtTaipei": "2026/12/17 23:30:23",
   "dates": {
     "10-chemistry": {
       "date": "2026-12-11",
@@ -10,10 +10,10 @@
       "blog": "https://h1pc4.blogspot.com"
     },
     "10-math": {
-      "date": "2026-12-07",
-      "label": "12/7 更新",
-      "title": "2026年12月07日 呂碩老師 高一數學",
-      "url": "https://h1math.blogspot.com/2026/12/20261207.html",
+      "date": "2026-12-17",
+      "label": "12/17 更新",
+      "title": "2026年12月17日 呂碩老師 高一數學",
+      "url": "https://h1math.blogspot.com/2026/12/20261217.html",
       "blog": "https://h1math.blogspot.com"
     },
     "10-physics": {
@@ -38,10 +38,10 @@
       "blog": "https://h2eng.blogspot.com"
     },
     "11-physics": {
-      "date": "2026-12-10",
-      "label": "12/10 更新",
-      "title": "高二汪飛白物理--聯絡簿—2026年12月10日",
-      "url": "https://wfphg2.blogspot.com/2026/12/20261210.html",
+      "date": "2026-12-17",
+      "label": "12/17 更新",
+      "title": "高二汪飛白物理--聯絡簿—2026年12月17日",
+      "url": "https://wfphg2.blogspot.com/2026/12/20261217.html",
       "blog": "https://wfphg2.blogspot.com"
     },
     "7-bio": {
@@ -73,10 +73,10 @@
       "blog": "https://steveneng-8.blogspot.com"
     },
     "8-math": {
-      "date": "2026-12-10",
-      "label": "12/10 更新",
-      "title": "連晨數學八年級聯絡簿 -  2026/12/10",
-      "url": "https://hopemath-8.blogspot.com/2026/12/20261210.html",
+      "date": "2026-12-17",
+      "label": "12/17 更新",
+      "title": "連晨數學八年級聯絡簿 -  2026/12/17",
+      "url": "https://hopemath-8.blogspot.com/2026/12/20261217.html",
       "blog": "https://hopemath-8.blogspot.com"
     },
     "8-physics": {
@@ -122,10 +122,10 @@
       "blog": "https://wjhp-9.blogspot.com"
     },
     "9-science": {
-      "date": "2026-12-12",
-      "label": "12/12 更新",
-      "title": "理化9年級－自然複習課－2026年12月10日(四)",
-      "url": "https://wfphg1.blogspot.com/2026/12/920261203_01923633640.html",
+      "date": "2026-12-17",
+      "label": "12/17 更新",
+      "title": "理化9年級－自然複習課－2026年12月17日(四)",
+      "url": "https://wfphg1.blogspot.com/2026/12/920261217.html",
       "blog": "https://wfphg1.blogspot.com"
     }
   }
