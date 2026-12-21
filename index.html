@@ -7784,6 +7784,15 @@
   #xmPrize .cp { background: linear-gradient(180deg, #d12a3a, #a51a28); color: #fff; box-shadow: 0 4px 0 #7a1019; } #xmPrize .cl { background: #f0e1c8; color: #4a0f18; }
   #xmPrize .tag { display: inline-block; background: #ffd24d; color: #4a0f18; font-size: .72rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; }
   #xmFx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 10040; pointer-events: none; }
+  #xmMine { position: fixed; z-index: 560; left: 18px; bottom: 18px; border: 0; border-radius: 999px; padding: 9px 16px; font: 700 .85rem/1 inherit; font-family: inherit; cursor: pointer;
+    color: #fff; background: linear-gradient(180deg, #d12a3a, #a51a28); box-shadow: 0 4px 0 #7a1019, 0 8px 18px rgba(0,0,0,.3); letter-spacing: .06em; }
+  #xmMine:active { transform: translateY(2px); box-shadow: 0 2px 0 #7a1019; }
+  @media (max-width: 720px) { #xmMine { left: auto; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); } }
+  #xmPrize .xmin { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 12px; border: 2px solid #e3c88f; border-radius: 12px; font: inherit; font-size: 16px; background: #fff; color: #4a0f18; }
+  #xmPrize .xmin:focus { outline: none; border-color: #d12a3a; }
+  #xmPrize .tag.done { background: #d9d2c3; color: #5a5348; }
+  #xmPrize .code.used { opacity: .45; text-decoration: line-through; }
+  #xmPrize .code.used::after { display: none; }
   @media (prefers-reduced-motion: reduce) { #xmPrize .rays, #xmPrize .amt, #xmPrize .code::after, #xmPrize.reveal .card { animation: none !important; } }
   #xmSnow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; }
   #xmLights { position: fixed; top: 0; left: 0; right: 0; height: 26px; z-index: 9990; pointer-events: none; overflow: hidden; }
@@ -15216,7 +15225,7 @@ window.XM_INTRO = true;
     fxStop = stop; raf = requestAnimationFrame(frame);
     setTimeout(function () { if (alive) stop(); }, 12000);
   }
-  function showPrize(r) {
+  function ensurePrize() {
     if (!prizeEl) {
       prizeEl = el('div'); prizeEl.id = 'xmPrize'; prizeEl.setAttribute('role', 'dialog'); prizeEl.setAttribute('aria-modal', 'true');
       document.body.appendChild(prizeEl);
@@ -15225,17 +15234,94 @@ window.XM_INTRO = true;
         if (e.target === prizeEl || e.target.classList.contains('cl')) { prizeEl.classList.remove('show', 'intro', 'reveal'); if (fxStop) fxStop(); }
       });
     }
-    prizeEl.innerHTML = '<div class="rays"></div><div class="gbox">' + giftSvg(['#e63946', '#ffd24d']) + '</div>' +
-      '<div class="card">' + (r.test ? '<span class="tag">測試中，不是真的獎</span><br>' : '') +
-      '<h3>恭喜中獎！</h3><div class="amt">NT$ 0</div><div class="code">' + r.code + '</div>' +
-      '<p>請<b>截圖保存</b>這組識別碼，活動期間帶到櫃台出示兌換。識別碼只能兌換一次，請勿外流。</p>' +
-      '<div class="row"><button type="button" class="cp">複製識別碼</button><button type="button" class="cl">關閉</button></div></div><div class="flash"></div>';
-    prizeEl.classList.remove('reveal'); prizeEl.classList.add('show', 'intro');
-    var cp = prizeEl.querySelector('.cp'), amt = prizeEl.querySelector('.amt');
-    cp.addEventListener('click', function () {
-      try { navigator.clipboard.writeText(r.code).then(function () { cp.textContent = '已複製'; }, function () { cp.textContent = '請長按識別碼複製'; }); }
+  }
+  var MINE_KEY = 'xm_win';
+  function myWinCached() { try { var v = JSON.parse(localStorage.getItem(MINE_KEY) || 'null'); return v && v.code ? v : null; } catch (e) { return null; } }
+  function fillSlot(p) {                               // 卡片下半部：還沒登記 → 填姓名班級；登記完 → 才顯示識別碼
+    var slot = prizeEl.querySelector('.slot'), tag = prizeEl.querySelector('.tag'); if (!slot) return;
+    var enc = encodeURIComponent;
+    if (p.state === 'unclaimed') {
+      if (tag) { tag.textContent = '請先登記才能領獎'; tag.classList.remove('done'); }
+      slot.innerHTML = '<p style="margin-top:2px">請填寫<b>本人的姓名和班級</b>，登記後才會顯示識別碼。兌換時櫃台會核對，每人限領一份。</p>' +
+        '<input class="xmin" id="xmN" maxlength="10" placeholder="姓名（本名）" autocomplete="off"><input class="xmin" id="xmC" maxlength="12" placeholder="班級（例：國八2班）" autocomplete="off">' +
+        '<div class="err" style="color:#b3202e;font-size:.82rem;min-height:1.2em;margin-top:6px"></div>' +
+        '<div class="row"><button type="button" class="go cp">送出，顯示識別碼</button><button type="button" class="cl">先關閉</button></div>';
+      var go = slot.querySelector('.go'), err = slot.querySelector('.err');
+      go.addEventListener('click', function () {
+        var name = slot.querySelector('#xmN').value.trim(), cls = slot.querySelector('#xmC').value.trim();
+        if (name.length < 2 || !cls) { err.textContent = '請填寫完整的姓名和班級'; return; }
+        go.disabled = true; go.textContent = '送出中…'; err.textContent = '';
+        fetch(window.XM_LOTTERY + '?action=claim&dev=' + enc(devId()) + '&code=' + enc(p.code) + '&name=' + enc(name) + '&cls=' + enc(cls))
+          .then(function (res) { return res.json(); })
+          .then(function (r) {
+            if (r && r.ok) {
+              p.state = 'drawn';
+              try { localStorage.setItem(MINE_KEY, JSON.stringify({ code: p.code, amount: p.amount, claimed: 1 })); } catch (e) {}
+              fillSlot(p);
+            } else {
+              err.textContent = (r && r.msg) || '登記失敗，請再試一次';
+              go.disabled = false; go.textContent = '送出，顯示識別碼';
+              if (r && r.dup) { try { localStorage.removeItem(MINE_KEY); } catch (e) {} refreshMinePill(); go.style.display = 'none'; slot.querySelector('.cl').textContent = '關閉'; }
+            }
+          })
+          .catch(function () { err.textContent = '網路不穩，請再試一次'; go.disabled = false; go.textContent = '送出，顯示識別碼'; });
+      });
+      return;
+    }
+    var done = p.state === 'redeemed';
+    if (tag) { tag.textContent = done ? '已兌換' : '已登記，尚未兌換'; tag.classList.toggle('done', done); }
+    slot.innerHTML = '<div class="code' + (done ? ' used' : '') + '">' + p.code + '</div>' +
+      '<p>' + (done ? '這份獎品已經在櫃台兌換完成，謝謝參加！' : '請<b>截圖保存</b>這組識別碼，活動期間帶姓名和班級到櫃台出示兌換。每人限領一份，識別碼只能兌換一次，請勿外流。') + '</p>' +
+      '<div class="row">' + (done ? '' : '<button type="button" class="cp">複製識別碼</button>') + '<button type="button" class="cl">關閉</button></div>';
+    var cp = slot.querySelector('.cp');
+    if (cp) cp.addEventListener('click', function () {
+      try { navigator.clipboard.writeText(p.code).then(function () { cp.textContent = '已複製'; }, function () { cp.textContent = '請長按識別碼複製'; }); }
       catch (e) { cp.textContent = '請長按識別碼複製'; }
     });
+  }
+  function renderMine(list) {                          // 「我的獎品」：不重播動畫，直接顯示這支手機抽中的獎和登記／兌換狀態
+    ensurePrize();
+    var p = list[0];
+    prizeEl.innerHTML = '<div class="rays"></div><div class="card"><span class="tag"></span><br><h3>你已經抽過囉</h3><div class="amt">NT$ ' + p.amount + '</div><div class="slot"></div></div>';
+    prizeEl.classList.remove('intro'); prizeEl.classList.add('show', 'reveal');
+    fillSlot(p);
+  }
+  function showMine() {
+    var cached = myWinCached(), url = window.XM_LOTTERY;
+    if (!url) { if (cached) renderMine([{ code: cached.code, amount: cached.amount, state: cached.claimed ? 'drawn' : 'unclaimed' }]); return; }
+    var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=mine&dev=' + encodeURIComponent(devId()), ctl ? { signal: ctl.signal } : {})
+      .then(function (res) { return res.json(); })
+      .then(function (r) {
+        if (r && r.ok && r.prizes && r.prizes.length) {
+          try { localStorage.setItem(MINE_KEY, JSON.stringify({ code: r.prizes[0].code, amount: r.prizes[0].amount, claimed: r.prizes[0].state !== 'unclaimed' ? 1 : 0 })); } catch (e) {}
+          renderMine(r.prizes); refreshMinePill();
+        } else if (cached) renderMine([{ code: cached.code, amount: cached.amount, state: cached.claimed ? 'drawn' : 'unclaimed' }]);
+        else say('這支手機還沒有抽中的獎品', 3000);
+      })
+      .catch(function () {
+        if (cached) renderMine([{ code: cached.code, amount: cached.amount, state: cached.claimed ? 'drawn' : 'unclaimed' }]);   // 查不到狀態時，至少讓學生看得到自己的識別碼
+        else say('現在查不到，等一下再試試', 3200);
+      })
+      .then(function () { clearTimeout(to); });
+  }
+  function refreshMinePill() {                         // 抽中過的手機，右下角（手機版）/左下角（電腦版）會有「我的獎品」小按鈕
+    var pill = document.getElementById('xmMine');
+    if (!myWinCached()) { if (pill) pill.remove(); return; }
+    if (pill) return;
+    pill = el('button'); pill.id = 'xmMine'; pill.type = 'button'; pill.textContent = '我的獎品';
+    pill.addEventListener('click', function (e) { e.stopPropagation(); showMine(); });
+    document.body.appendChild(pill);
+  }
+  function showPrize(r) {
+    ensurePrize();
+    if (!r.test) { try { localStorage.setItem(MINE_KEY, JSON.stringify({ code: r.code, amount: r.amount })); } catch (e) {} refreshMinePill(); }
+    prizeEl.innerHTML = '<div class="rays"></div><div class="gbox">' + giftSvg(['#e63946', '#ffd24d']) + '</div>' +
+      '<div class="card">' + (r.test ? '<span class="tag">測試中，不是真的獎</span><br>' : '<span class="tag"></span><br>') +
+      '<h3>恭喜中獎！</h3><div class="amt">NT$ 0</div><div class="slot"></div></div><div class="flash"></div>';
+    prizeEl.classList.remove('reveal'); prizeEl.classList.add('show', 'intro');
+    var amt = prizeEl.querySelector('.amt');
+    fillSlot({ code: r.code, amount: r.amount, state: r.test ? 'drawn' : 'unclaimed' });
     setTimeout(function () {
       prizeEl.classList.remove('intro'); prizeEl.classList.add('reveal');
       if (!reduce) { prizeFx(r.amount); chime(); }
@@ -15251,12 +15337,14 @@ window.XM_INTRO = true;
     if (/[?&]lottery=1/.test(location.search)) inWeek = true;      // 測試用：網址加 ?lottery=1 可提前測試
     if (!inWeek) url = '';                                          // 12/25 那週（12/21~12/26）才開放抽獎，之前只跳祝福語
     if (!url) { say(wish, 4200); return; }                       // 還沒接後台：只跳祝福語
+    if (myWinCached()) { say('你已經抽中過囉！每人限一份，把機會留給其他同學。', 3800); return; }   // 這支手機已經抽中過，不用再問後台
     if (lotteryBusy) return; lotteryBusy = true;
     var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
     fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=open&dev=' + encodeURIComponent(devId()) + '&gift=' + Date.now().toString(36), ctl ? { signal: ctl.signal } : {})
       .then(function (res) { return res.json(); })
       .then(function (r) {
         if (r && r.ok && r.win) showPrize(r);
+        else if (r && r.ok && r.had) { say('你已經抽中過囉！每人限一份，把機會留給其他同學。', 3800); showMine(); }
         else if (r && r.ok) say('這個禮物是祝福：' + wish, 2600);
         else say((r && r.msg) || '現在沒辦法拆禮物，等一下再試試', 2800);
       })
@@ -15407,6 +15495,7 @@ window.XM_INTRO = true;
       requestAnimationFrame(step);
     })();
   }
+  refreshMinePill();
   setTimeout(fly, 5000);
   setInterval(fly, 20000);
 
