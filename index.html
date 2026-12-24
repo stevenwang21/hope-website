@@ -15333,9 +15333,9 @@ window.XM_INTRO = true;
 
   function openGiftResult() {
     var wish = WISHES[Math.floor(Math.random() * WISHES.length)];
-    var url = giftPageOk() ? window.XM_LOTTERY : '', tw = new Date(Date.now() + 8 * 36e5), inWeek = tw.getUTCFullYear() === 2026 && tw.getUTCMonth() === 11 && tw.getUTCDate() >= 21 && tw.getUTCDate() <= 26;
+    var url = giftPageOk() ? window.XM_LOTTERY : '', tw = new Date(Date.now() + 8 * 36e5), inWeek = tw.getUTCFullYear() === 2026 && tw.getUTCMonth() === 11 && tw.getUTCDate() >= 21 && tw.getUTCDate() <= 31;
     if (/[?&]lottery=1/.test(location.search)) inWeek = true;      // 測試用：網址加 ?lottery=1 可提前測試
-    if (!inWeek) url = '';                                          // 12/25 那週（12/21~12/26）才開放抽獎，之前只跳祝福語
+    if (!inWeek) url = '';                                          // 12/25 那週（12/21~12/31）才開放抽獎，之前只跳祝福語
     if (!url) { say(wish, 4200); return; }                       // 還沒接後台：只跳祝福語
     if (myWinCached()) { say('你已經抽中過囉！每人限一份，把機會留給其他同學。', 3800); return; }   // 這支手機已經抽中過，不用再問後台
     if (lotteryBusy) return; lotteryBusy = true;
