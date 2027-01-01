@@ -14705,6 +14705,7 @@ window.NY_101 = false;   // 台北 101 已取消；想要回來把 false 改成 
     var cards = document.querySelectorAll('.bento-card[data-bento]');
     var modal = document.getElementById('bentoModal');
     var body  = document.getElementById('bentoModalBody');
+    if (modal) document.body.appendChild(modal); /* modal-top */
     if (!modal || !body) return;
 
     function openModal(card) {
